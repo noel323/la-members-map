@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA Members Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  #map { width: 100%; height: 100vh; }
+  #status {
+    position: fixed; top: 10px; left: 50px; z-index: 1000;
+    background: white; padding: 8px 16px; border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2); font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="status">163 LA Members</div>
+<script>
+const map = L.map('map').setView([34.05, -118.35], 11);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  maxZoom: 19,
+  subdomains: 'abcd'
+}).addTo(map);
+
+const addresses = [
+  ["1808 Pier Ave", "Santa Monica", "CA", "90405"],
+  ["4929 Rupert Lane", "La Canada Flintridge", "CA", "91011"],
+  ["519 Meadow Grove St", "La Cañada Flintridge", "CA", "91011"],
+  ["710 Grand Ave", "South Pasadena", "CA", "91030"],
+  ["3832 Shannon Rd", "Los Angeles", "CA", "90027"],
+  ["4387 Vinton Ave", "Culver City", "CA", "90232"],
+  ["4037 Tilden Ave", "Culver City", "CA", "90232"],
+  ["4238 Beulah Dr", "La Canada Flintridge", "CA", "91011"],
+  ["1275 Hastings Ranch Dr", "Pasadena", "CA", "91107"],
+  ["12134 Hollyglen Pl", "Studio City", "CA", "91604"],
+  ["7445 W 89th St", "Los Angeles", "CA", "90045"],
+  ["2511 N Commonwealth Ave", "Los Angeles", "CA", "90027"],
+  ["1323 Brampton Rd", "Los Angeles", "CA", "90041"],
+  ["1800 Bushnell Ave", "South Pasadena", "CA", "91030"],
+  ["13900 Tahiti Way", "Marina Del Rey", "CA", "90292"],
+  ["12049 Juniette St", "Culver City", "CA", "90230"],
+  ["5831A Seawalk Drive", "Playa Vista", "CA", "90094"],
+  ["12644 Mulholland Dr", "Beverly Hills", "CA", "90210"],
+  ["1290 San Ysidro Dr", "Beverly Hills", "CA", "90210"],
+  ["1342 N Benton Way", "Los Angeles", "CA", "90026"],
+  ["1930 N Hobart Blvd", "Los Angeles", "CA", "90027"],
+  ["10231 Mossy Rock Cir", "Los Angeles", "CA", "90077"],
+  ["4079 East Blvd", "Los Angeles", "CA", "90066"],
+  ["1143 S Rimpau Blvd", "Los Angeles", "CA", "90019"],
+  ["16727 Addison St", "Encino", "CA", "91436"],
+  ["1529 Marsden St", "Los Angeles", "CA", "90026"],
+  ["133 Park Place", "Venice", "CA", "90291"],
+  ["10137 Gladbeck Ave", "Northridge", "CA", "91324"],
+  ["512 N Arden Blvd", "Los Angeles", "CA", "90004"],
+  ["2651 Ivanhoe Dr", "Los Angeles", "CA", "90039"],
+  ["815 2nd St", "Manhattan Beach", "CA", "90266"],
+  ["3210 Fryman Rd", "Studio City", "CA", "91604"],
+  ["1476 N Roosevelt Ave", "Pasadena", "CA", "91104"],
+  ["2420 Yosemite Dr", "Los Angeles", "CA", "90041"],
+  ["5118 Marvale Dr", "Los Angeles", "CA", "90043"],
+  ["660 Old Mill Rd", "Pasadena", "CA", "91108"],
+  ["5311 Aldea Ave", "Encino", "CA", "91316"],
+  ["1537 N Fairfax Ave", "Los Angeles", "CA", "90046"],
+  ["3836 Lenawee Ave", "Culver City", "CA", "90232"],
+  ["2201 W 179th St", "Torrance", "CA", "90504"],
+  ["4243 Vantage Ave", "Studio City", "CA", "91604"],
+  ["11047 Hortense St", "North Hollywood", "CA", "91602"],
+  ["1505 Euston Rd", "San Marino", "CA", "91108"],
+  ["1168 Oak Grove Drive", "Los Angeles", "CA", "90041"],
+  ["4433 Don Miguel Dr", "Los Angeles", "CA", "90008"],
+  ["1456 Angelus Ave", "Los Angeles", "CA", "90026"],
+  ["2239 Laverna Ave", "Los Angeles", "CA", "90041"],
+  ["1918 Manhattan Avenue", "Hermosa Beach", "CA", "90254"],
+  ["16821 Ivyside Place", "Encino", "CA", "91436"],
+  ["665 S Mentor Ave", "Pasadena", "CA", "91106"],
+  ["951 Descanso Drive", "La Canada Flintridge", "CA", "91011"],
+  ["2725 Glendon Ave", "Los Angeles", "CA", "90064"],
+  ["8853 Pickford St", "Los Angeles", "CA", "90035"],
+  ["2237 Mandeville Canyon Rd", "Los Angeles", "CA", "90049"],
+  ["5133 Ellenwood Dr", "Los Angeles", "CA", "90041"],
+  ["540 Crane Blvd", "Los Angeles", "CA", "90065"],
+  ["912 Teakwood Rd", "Los Angeles", "CA", "90049"],
+  ["1656 Santa Maria Ave", "Glendale", "CA", "91208"],
+  ["2701 South Kerckhoff Ave", "San Pedro", "CA", "90731"],
+  ["4811 Buchanan St", "Los Angeles", "CA", "90042"],
+  ["3330 Vosburg St", "Pasadena", "CA", "91107"],
+  ["141 North Las Palmas Avenue", "Los Angeles", "CA", "90004"],
+  ["4171 Marcasel Ave", "Los Angeles", "CA", "90066"],
+  ["321 N Saltair Ave", "Los Angeles", "CA", "90049"],
+  ["538 N Curson Ave", "Los Angeles", "CA", "90036"],
+  ["10552 Ilona Ave", "Los Angeles", "CA", "90064"],
+  ["871 S Tremaine Ave", "Los Angeles", "CA", "90005"],
+  ["8447 Wilshire Blvd", "Beverly Hills", "CA", "90211"],
+  ["711 W Pine Ave", "El Segundo", "CA", "90245"],
+  ["226 Auburn Ave", "Sierra Madre", "CA", "91024"],
+  ["197 Beloit Ave", "Los Angeles", "CA", "90049"],
+  ["249 Auburn Ave", "Sierra Madre", "CA", "91024"],
+  ["1710 Knollwood Dr", "Pasadena", "CA", "91103"],
+  ["10259 Monte Mar Dr", "Los Angeles", "CA", "90064"],
+  ["14349 Millbrook Dr", "Los Angeles", "CA", "91423"],
+  ["22929 Evalyn Ave", "Torrance", "CA", "90505"],
+  ["517 N Canon Dr", "Beverly Hills", "CA", "90210"],
+  ["2608 25th St", "Santa Monica", "CA", "90405"],
+  ["4851 Vista De Oro Ave", "View Park", "CA", "90043"],
+  ["13055 Mindanao Way", "Marina Del Rey", "CA", "90292"],
+  ["313 20th St", "Manhattan Beach", "CA", "90266"],
+  ["1106 Echo Park Ave", "Los Angeles", "CA", "90026"],
+  ["7338 W 91st St", "Los Angeles", "CA", "90045"],
+  ["1740 S Westgate Ave", "Los Angeles", "CA", "90025"],
+  ["1127 Hi Point St", "Los Angeles", "CA", "90035"],
+  ["3610 Wade St", "Los Angeles", "CA", "90066"],
+  ["2663 S Centinela Ave", "Santa Monica", "CA", "90405"],
+  ["4310 Sutton Pl", "Los Angeles", "CA", "91403"],
+  ["18837 Paseo Nuevo Dr", "Tarzana", "CA", "91356"],
+  ["736 Amoroso Pl", "Los Angeles", "CA", "90291"],
+  ["4241 Beethoven St", "Los Angeles", "CA", "90066"],
+  ["3023 Corral Canyon Rd", "Malibu", "CA", "90265"],
+  ["12876 Hammock Ln", "Playa Vista", "CA", "90094"],
+  ["530 17th St", "Santa Monica", "CA", "90402"],
+  ["519 Arch Pl", "Glendale", "CA", "91206"],
+  ["9125 Charleville Blvd", "Beverly Hills", "CA", "90212"],
+  ["7521 W 89th St", "Los Angeles", "CA", "90045"],
+  ["446 Anita Dr", "Pasadena", "CA", "91105"],
+  ["7912 W 79th St", "Los Angeles", "CA", "90293"],
+  ["3562 Kelton Ave", "Los Angeles", "CA", "90034"],
+  ["7385 W 83rd St", "Los Angeles", "CA", "90045"],
+  ["6918 Tanglewood St", "Lakewood", "CA", "90713"],
+  ["5530 Green Oak Dr", "Los Angeles", "CA", "90068"],
+  ["4324 4th Avenue", "Los Angeles", "CA", "90008"],
+  ["2415 Guthrie Court", "Los Angeles", "CA", "90034"],
+  ["5950 Buckingham Pkwy", "Culver City", "CA", "90230"],
+  ["11312 Victory Blvd", "North Hollywood", "CA", "91606"],
+  ["2632 Westridge Road", "Los Angeles", "CA", "90049"],
+  ["10442 Dunleer Dr", "Los Angeles", "CA", "90064"],
+  ["3827 Somerset Drive", "Los Angeles", "CA", "90008"],
+  ["2727 Main St", "Santa Monica", "CA", "90405"],
+  ["526 Moreno Ave", "Los Angeles", "CA", "90049"],
+  ["3414 W Martin Luther King Jr Blvd", "Los Angeles", "CA", "90008"],
+  ["4908 Valley Ridge Ave", "View Park", "CA", "90043"],
+  ["3207 Fryman Road", "Studio City", "CA", "91604"],
+  ["1355 Bobolink Pl", "Los Angeles", "CA", "90069"],
+  ["1407 McCollum St", "Los Angeles", "CA", "90026"],
+  ["256 S Larchmont Blvd", "Los Angeles", "CA", "90004"],
+  ["915 10th Street", "Hermosa Beach", "CA", "90254"],
+  ["12531 Woodbine St", "Los Angeles", "CA", "90066"],
+  ["4125 Irving Pl", "Culver City", "CA", "90232"],
+  ["805 Valley Crest St", "La Cañada Flintridge", "CA", "91011"],
+  ["4255 Oakwood Ave", "La Canada Flintridge", "CA", "91011"],
+  ["2439 Coldwater Canyon Drive", "Beverly Hills", "CA", "90210"],
+  ["17735 Collins St", "Encino", "CA", "91316"],
+  ["227 East Oak Avenue", "El Segundo", "CA", "90245"],
+  ["550 Third St", "Hermosa Beach", "CA", "90254"],
+  ["114 S Canyon View Drive", "Los Angeles", "CA", "90049"],
+  ["3935 Rhodes", "Studio City", "CA", "91604"],
+  ["2301 West Blvd", "Los Angeles", "CA", "90016"],
+  ["10561 Clarkson Rd", "Los Angeles", "CA", "90064"],
+  ["15500 Milbank St", "Encino", "CA", "91436"],
+  ["4670 Balboa Ave", "Encino", "CA", "91316"],
+  ["2429 Nottingham Ave", "Los Angeles", "CA", "90027"],
+  ["3731 W 227th St", "Torrance", "CA", "90505"],
+  ["115 La Peer Dr", "Los Angeles", "CA", "90048"],
+  ["1219 S Bedford Dr", "Los Angeles", "CA", "90035"],
+  ["848 N Ridgewood Pl", "Los Angeles", "CA", "90038"],
+  ["2032 Orchard Ln", "La Canada Flintridge", "CA", "91011"],
+  ["3577 Inglewood Blvd", "Los Angeles", "CA", "90066"],
+  ["2957 11th Ave", "Los Angeles", "CA", "90018"],
+  ["7717 Naylor Ave", "Los Angeles", "CA", "90045"],
+  ["4237 Beethoven St", "Los Angeles", "CA", "90066"],
+  ["8043 Hastings Ave", "Los Angeles", "CA", "90293"],
+  ["3406 Mountain View Ave", "Los Angeles", "CA", "90066"],
+  ["431 S Allen Ave", "Pasadena", "CA", "91106"],
+  ["2669 Harlesden Ct", "Los Angeles", "CA", "90046"],
+  ["3019 Johnston Ave", "Redondo Beach", "CA", "90278"],
+  ["1934 Wilson Ave", "Arcadia", "CA", "91006"],
+  ["1956 Nolden St", "Los Angeles", "CA", "90041"],
+  ["2611 Vanderbilt Ln", "Redondo Beach", "CA", "90278"],
+  ["4429 St Clair Ave", "Los Angeles", "CA", "91604"],
+  ["27850 Longhill Dr", "Rancho Palos Verdes", "CA", "90275"],
+  ["3754 Welland Ave", "Los Angeles", "CA", "90018"],
+  ["820 Cooper Ave", "Los Angeles", "CA", "90042"],
+  ["12954 Welby Way", "North Hollywood", "CA", "91606"],
+  ["15967 Meadowcrest Rd", "Sherman Oaks", "CA", "91403"],
+  ["5500 Vanalden Ave", "Tarzana", "CA", "91356"],
+  ["3333 Cahuenga Blvd W", "Los Angeles", "CA", "90068"]
+];
+
+// Zip code centroids for the LA area
+const zipCoords = {
+  "90405": [34.0195, -118.4712], "91011": [34.2075, -118.1965],
+  "91030": [34.1161, -118.1503], "90027": [34.1025, -118.2950],
+  "90232": [34.0212, -118.3965], "91107": [34.1614, -118.0833],
+  "91604": [34.1478, -118.3963], "90045": [33.9562, -118.3897],
+  "90041": [34.1361, -118.2108], "90292": [33.9803, -118.4517],
+  "90230": [33.9975, -118.3893], "90094": [33.9740, -118.4285],
+  "90210": [34.0901, -118.4065], "90026": [34.0780, -118.2615],
+  "90077": [34.0947, -118.4442], "90066": [34.0018, -118.4310],
+  "90019": [34.0475, -118.3350], "91436": [34.1577, -118.5042],
+  "90291": [33.9950, -118.4630], "91324": [34.2528, -118.5612],
+  "90004": [34.0768, -118.3093], "90039": [34.1112, -118.2607],
+  "90266": [33.8847, -118.4109], "91104": [34.1653, -118.1250],
+  "90043": [33.9875, -118.3147], "91108": [34.1195, -118.1182],
+  "91316": [34.1614, -118.5184], "90046": [34.1091, -118.3664],
+  "90504": [33.8547, -118.3381], "91602": [34.1683, -118.3731],
+  "90008": [34.0100, -118.3387], "90254": [33.8628, -118.3986],
+  "91106": [34.1343, -118.1490], "90064": [34.0350, -118.4283],
+  "90035": [34.0525, -118.3663], "90049": [34.0644, -118.4820],
+  "90065": [34.1075, -118.2275], "91208": [34.1933, -118.2334],
+  "90731": [33.7361, -118.2923], "90042": [34.1142, -118.1942],
+  "90036": [34.0683, -118.3472], "90005": [34.0591, -118.3093],
+  "90211": [34.0636, -118.3858], "90245": [33.9164, -118.4017],
+  "91024": [34.1653, -118.0528], "91103": [34.1595, -118.1670],
+  "91423": [34.1508, -118.4537], "90505": [33.8053, -118.3481],
+  "90025": [34.0489, -118.4478], "91403": [34.1544, -118.4518],
+  "91356": [34.1736, -118.5533], "90265": [34.0353, -118.6846],
+  "90402": [34.0364, -118.5068], "91206": [34.1500, -118.2440],
+  "90212": [34.0601, -118.4027], "91105": [34.1367, -118.1567],
+  "90293": [33.9589, -118.4400], "90034": [34.0264, -118.3969],
+  "90713": [33.8586, -118.1162], "90068": [34.1181, -118.3292],
+  "90016": [34.0275, -118.3600], "90048": [34.0736, -118.3708],
+  "90038": [34.0889, -118.3300], "90018": [34.0283, -118.3133],
+  "90069": [34.0903, -118.3822], "90278": [33.8700, -118.3700],
+  "91006": [34.1356, -118.0367], "90275": [33.7553, -118.3850],
+  "91606": [34.1867, -118.3900]
+};
+
+// Simple hash for deterministic per-address offsets
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
+  return h;
+}
+
+const allMarkers = [];
+
+addresses.forEach((addr, i) => {
+  const zip = addr[3];
+  const base = zipCoords[zip];
+  if (!base) return;
+
+  // Use street address hash for small deterministic offset within zip
+  const h = hashStr(addr[0] + addr[1]);
+  const offsetLat = ((h % 100) / 100) * 0.012 - 0.006;
+  const offsetLon = (((h >> 8) % 100) / 100) * 0.012 - 0.006;
+
+  const lat = base[0] + offsetLat;
+  const lon = base[1] + offsetLon;
+  const label = `${addr[0]}, ${addr[1]}, ${addr[2]} ${addr[3]}`;
+
+  const marker = L.circleMarker([lat, lon], {
+    radius: 6,
+    fillColor: '#e74c3c',
+    color: '#c0392b',
+    weight: 1.5,
+    opacity: 1,
+    fillOpacity: 0.85
+  }).addTo(map);
+  marker.bindPopup(`<b>${label}</b>`);
+  allMarkers.push(marker);
+});
+
+// Fit map bounds to all markers
+if (allMarkers.length > 0) {
+  const group = L.featureGroup(allMarkers);
+  map.fitBounds(group.getBounds().pad(0.05));
+}
+
+document.getElementById('status').textContent = `${allMarkers.length} LA Members plotted`;
+</script>
+</body>
+</html>
